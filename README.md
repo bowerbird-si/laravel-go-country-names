@@ -10,7 +10,7 @@ It gives each of the 129 locales of the Laravel-Lang project its country: the co
 
 The package ships a list for each of its 130 display locales, and the port ships the same lists. Five display locales hold the English names, as in the package: `mni_Mtei`, `sr_Latn`, `sr_Latn_ME`, `tl` and `uz_Cyrl`. `ht` holds the French ones.
 
-**Status:** alpha. v0.1.0 is the first release; the API may still change before 1.0.
+**Status:** alpha. The API may still change before 1.0.
 
 ## Quick start
 
@@ -189,7 +189,7 @@ has the lists an application builds.
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-country-names` | `go.laravel.com` v0.2.0 | v0.2.0 | v0.2.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-country-names` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
