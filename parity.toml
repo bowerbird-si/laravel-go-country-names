@@ -129,10 +129,11 @@ tests = [
 id = "names.path"
 upstream = "Helpers\\Path::resolve($locale, bool $real = true), Path::exists($locale)"
 status = "diverged"
-reason = "The names are compiled into the binary, so there is no file to resolve or look for. An empty or unknown locale gives the default list, as PHP's fallback to the default file does. A path in the locale, such as `../data/en`, reaches another file in PHP and gives the default list here."
+reason = "The names are compiled into the binary, so there is no file to resolve or look for. An empty or unknown locale gives the default list, as PHP's fallback to the default file does. A path in the locale, such as `../data/en`, reaches another file in PHP and gives the default list here. A NUL byte in the locale makes PHP's `realpath()` throw a ValueError; the port gives the default list."
 tests = [
     "conformance_test.go::TestAPathLikeLocaleDiffersFromPHP",
     "conformance_test.go::TestTheHelpersDifferFromPHP",
+    "conformance_test.go::TestANulByteGivesTheDefaultList",
     "testdata/conformance/countries.json#countries:get:path:none",
     "testdata/conformance/countries.json#countries:path-resolve-real",
 ]
@@ -141,7 +142,7 @@ tests = [
 id = "names.arr"
 upstream = "Helpers\\Arr::sortBy($array, SortBy $sortBy), Arr::sort($array), Arr::ksort($array)"
 status = "diverged"
-reason = "The helpers wrap `ksort()` and a sort by `name` for any array. Go slices sort themselves, so the port has no wrapper. `SortBy` gives the orders of `Arr::ksort()` and of the file, and for `Value` the order the port's own sort gives (see `names.get.sort-value`), where PHP's helper leaves the order of the file."
+reason = "The helpers sort any array: `Arr::ksort()` by key and `Arr::sort()` by the `name` field of its rows, which rows without that field keep their place. Go slices sort themselves, so the port has no wrapper. `SortByKey` gives the order of `Arr::ksort()` on the locale keys, by bytes, and for `Value` the port's own sort gives its order (see `names.get.sort-value`), where PHP's helper leaves the order of the file."
 tests = [
     "conformance_test.go::TestTheHelpersDifferFromPHP",
     "data_internal_test.go::TestKeySortSortsAFileThatIsNotSorted",
@@ -153,7 +154,7 @@ tests = [
 id = "names.filesystem"
 upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content) and its PRETTY_JSON flag"
 status = "diverged"
-reason = "They read and write the package's JSON files, which its CLDR collector produces, compact or pretty as `PRETTY_JSON` says. The port embeds the same data, built by internal/gen from the package's files at their pinned commit, and reads and writes no file at runtime. With the package's own requirements, `store()` fails before it writes: `env()` needs a package the package doesn't require."
+reason = "They read and write the package's JSON files, which its CLDR collector produces, compact or pretty as `PRETTY_JSON` says. The port embeds the same data, built by internal/gen from the package's files at their pinned commit, and reads and writes no file at runtime. In the oracle's setup, with the package's own requirements, `store()` fails before it writes: `env()` needs a package the package doesn't require."
 tests = [
     "conformance_test.go::TestTheHelpersDifferFromPHP",
     "provenance_test.go::TestTheBundleIsWhatItsRecordSays",
@@ -192,5 +193,6 @@ status = "diverged"
 reason = "Go has no array to turn a struct into: `Country` has exported fields and no `ToArray()`. Its JSON form carries the same three values, beside the locale that is the key of PHP's collection."
 tests = [
     "conformance_test.go::TestCountryRowsMatchPHP",
+    "json_test.go::TestCountryMarshalsItsFourFields",
     "testdata/conformance/countries.json#countries:data:to-array",
 ]

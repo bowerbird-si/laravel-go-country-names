@@ -92,15 +92,17 @@ func (n *CountryNames) CountryOf(locale, display string) (countrynames.Country, 
 }
 
 // From returns the application's country names. Like laravel.ServicesOf, it panics when ctx
-// doesn't carry the application: pass the request, or the ctx that a handler, job, listener or
-// command received.
+// doesn't carry the application, and when the application was built without this package: pass
+// the request, or the ctx that a handler, job, listener or command received, and install the
+// package with New.
 func From(ctx context.Context) *CountryNames {
 	return laravel.ServicesOf[*CountryNames](ctx)
 }
 
 // Each helper is one call of PHP's CountryNames. It reads the service from ctx, so pass the
 // request, or the ctx that a handler, job, listener or command received. Like
-// laravel.ServicesOf, the helpers panic when ctx doesn't carry the application.
+// laravel.ServicesOf, the helpers panic when ctx doesn't carry the application, and when the
+// application was built without this package.
 
 // Get returns the country of every locale, as the display locale names it. PHP:
 // CountryNames::get($locale, $sortBy). An empty display locale, "0" and a display locale without

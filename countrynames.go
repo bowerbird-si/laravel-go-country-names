@@ -67,7 +67,8 @@ func ParseSortBy(value int) (SortBy, bool) {
 // PHP: LaravelLang\NativeCountryNames\Data\CountryData, which has the last three fields; the
 // first is the key of PHP's collection.
 type Country struct {
-	// Locale is the locale whose country this is: a canonical code such as de or de_CH.
+	// Locale is the locale whose country this is: a canonical code such as de or de_CH. It is the
+	// key of PHP's collection.
 	Locale string `json:"locale"`
 	// Code is the country's ISO 3166-1 alpha-2 code in upper case, or 001 for the world. PHP:
 	// CountryData::$code.
@@ -87,14 +88,16 @@ const NativeDisplay = "_native"
 //
 // An empty display locale, "0" and a display locale without a list give the native names, as
 // PHP falls back to its default file. The lookup is case-sensitive: fr has a list, FR doesn't.
-// The list is a fresh one that the caller may change.
+// The list is a fresh one that the caller may change. A sort that is no case of SortBy, such as
+// SortBy(7), gives the order of the data; ParseSortBy says whether a value is one.
 func Names(display string, sort SortBy) []Country {
 	return NamesWithDefault(NativeDisplay, display, sort)
 }
 
 // NamesWithDefault is [Names] with another default than the native names: what an empty, unknown
 // or "0" display locale gives. PHP: CountryNames::get() after CountryNames::$default was changed.
-// A default without a list gives an empty list, where PHP throws a TypeError.
+// A default without a list gives an empty list, where PHP throws a TypeError. A sort that is no
+// case of SortBy, such as SortBy(7), gives the order of the data.
 func NamesWithDefault(defaultDisplay, display string, sort SortBy) []Country {
 	t := load()
 	f, ok := t.fileOf(defaultDisplay, display)
@@ -112,7 +115,8 @@ func CountryOf(locale, display string) (Country, bool) {
 }
 
 // CountryOfWithDefault is [CountryOf] with another default than the native names, as
-// [NamesWithDefault] is [Names]. False for a locale without a country, and when the display
+// [NamesWithDefault] is [Names]. PHP: CountryNames::get($display)->get($locale) after
+// CountryNames::$default was changed. False for a locale without a country, and when the display
 // locale and the default both have no list.
 func CountryOfWithDefault(defaultDisplay, locale, display string) (Country, bool) {
 	t := load()

@@ -3,7 +3,7 @@
 //
 // It is a Go port of [laravel-lang/native-country-names] 1.8.0 (MIT): for each of the 129 locales
 // the project publishes, the country it belongs to, with the country's name in the locale's own
-// language and in every one of those locales.
+// language and in each display locale of the package.
 //
 // The names are compiled into the binary: nothing is read from disk at runtime. The tests compare
 // every list with fixtures that the PHP package generated.

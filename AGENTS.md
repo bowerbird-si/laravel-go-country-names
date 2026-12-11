@@ -1,6 +1,6 @@
 # laravel-go-country-names
 
-Go port of laravel-lang/native-country-names: the country of every Laravel-Lang locale, named in its own language and in every other locale, for Laravel for Go and for programs without a framework.
+Go port of laravel-lang/native-country-names: the country of every Laravel-Lang locale, with its native name and its name in each display locale the package ships, for Laravel for Go and for programs without a framework.
 
 This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/35ab5a4f344e73b6d98b39c2ca04351b675607e7/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the

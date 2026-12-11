@@ -4,9 +4,11 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-country-names/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-country-names/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-go-country-names/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20501%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Go port of [`laravel-lang/native-country-names`](https://github.com/Laravel-Lang/native-country-names): the country of every Laravel-Lang locale, named in its own language and in every other locale, for Laravel for Go and for programs without a framework.
+Go port of [`laravel-lang/native-country-names`](https://github.com/Laravel-Lang/native-country-names): the country of every Laravel-Lang locale, with its native name and its name in each display locale the package ships, for Laravel for Go and for programs without a framework.
 
 It gives each of the 129 locales of the Laravel-Lang project its country: the country's code, its name in the locale's own language, and its name in a display locale of your choice. The `countrynames` package holds the data and the lookups without a framework, the `laravelcountrynames` package installs them in an application. The names are compiled into the binary, and the tests compare every list with fixtures that the PHP package generates.
+
+The package ships a list for each of its 130 display locales, and the port ships the same lists. Five display locales hold the English names, as in the package: `mni_Mtei`, `sr_Latn`, `sr_Latn_ME`, `tl` and `uz_Cyrl`. `ht` holds the French ones.
 
 **Status:** alpha. v0.1.0 is the first release; the API may still change before 1.0.
 
@@ -120,7 +122,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 Every deliberate difference is listed here and in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-country-names/blob/main/parity.toml).
 
-Five rows differ on purpose:
+Six rows differ on purpose, in five differences:
 
 - **`SortByValue` sorts.** PHP's `CountryNames::get($locale, SortBy::Value)` asks `sortBy('name')`
   for rows that have no `name` key, so nothing moves and the list keeps the order of the file. The
@@ -133,13 +135,17 @@ Five rows differ on purpose:
   compact or pretty as `PRETTY_JSON` says. The names are compiled into the binary. An empty or
   unknown locale gives the default list in both. A path in the locale, such as
   `CountryNames::get('../data/en')`, reaches another file in PHP and gives the default list here.
-- **No sort helpers for other arrays.** `Arr::sortBy()`, `Arr::sort()` and `Arr::ksort()` wrap
-  `ksort()` and a sort by `name` for any array. Go slices sort themselves. `SortByKey` gives the
-  order of `Arr::ksort()`; for `SortByValue` it gives the sorted order of the first difference,
+  A NUL byte in the locale is the one input PHP doesn't answer: `realpath()` throws a
+  `ValueError`. The port gives the default list.
+- **No sort helpers for other arrays.** `Arr::sortBy()`, `Arr::sort()` and `Arr::ksort()` sort any
+  array: by key, or by the `name` field of its rows, which rows without that field keep their
+  place. Go slices sort themselves. `SortByKey` gives the order of `Arr::ksort()` on the locale
+  keys, comparing bytes; for `SortByValue` it gives the sorted order of the first difference,
   where PHP's helper leaves the order of the file.
-- **No `toArray()`.** `CountryData` is `Arrayable`. `Country` is a struct with exported fields and
-  no `ToArray()`; its JSON form carries the same three values, beside the locale that is the key of
-  PHP's collection.
+- **No collection, no `toArray()`.** PHP's `get()` returns a `Collection` of `CountryData`
+  objects, keyed by locale, and each is `Arrayable`. The port returns a slice of `Country` values,
+  each with its `Locale`. There is no `ToArray()`: the JSON form of a `Country` carries the same
+  three values beside the locale, and an empty list is a nil slice, which marshals as `null`.
 
 Three things are shaped by Go without being a row of their own:
 
@@ -187,7 +193,7 @@ has the lists an application builds.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-41 tests · 501 PHP fixtures (counted by `kit readme`)
+44 tests · 501 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

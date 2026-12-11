@@ -1,5 +1,5 @@
 tagline = "Go port of laravel-lang/native-country-names: the country of every locale, in its own language and yours"
-lead = "For each of the 129 locales of the Laravel-Lang project, the country it belongs to: the country's code, its name in the locale's own language and its name in every other locale. The names are compiled into the binary and tested against fixtures that the PHP package generates. It runs on Laravel for Go and on plain Go."
+lead = "For each of the 129 locales of the Laravel-Lang project, the country it belongs to: the country's code, its name in the locale's own language and its name in each display locale of the package. The names are compiled into the binary and tested against fixtures that the PHP package generates. It runs on Laravel for Go and on plain Go."
 install = "go get github.com/bowerbird-si/laravel-go-country-names"
 
 [[feature]]
@@ -7,8 +7,8 @@ title = "A country for every locale"
 text = "The code and the native name of the country of each of the 129 Laravel-Lang locales, from af to zu, with no file read at runtime."
 
 [[feature]]
-title = "Named in any of them"
-text = "Each country's name in every other locale: Germany is Deutschland at home, Allemagne in French and Germany in English."
+title = "Named in each display locale"
+text = "Each country's name in each of the package's 130 display locales: Germany is Deutschland at home, Allemagne in French and Germany in English. Five display locales ship the English names."
 
 [[feature]]
 title = "Three orders"
