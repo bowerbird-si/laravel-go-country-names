@@ -3,6 +3,7 @@ package countrynames
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 )
 
@@ -127,7 +128,7 @@ func CountryOfWithDefault(defaultDisplay, locale, display string) (Country, bool
 }
 
 // Locales returns the locales that have a country, in the order of the data files. PHP: the keys
-// of CountryNames::get(). The slice is shared: don't change it.
+// of CountryNames::get(). The list is a fresh one that the caller may change.
 func Locales() []string {
-	return load().locales
+	return slices.Clone(load().locales)
 }

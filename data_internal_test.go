@@ -50,6 +50,21 @@ func TestKeySortSortsAFileThatIsNotSorted(t *testing.T) {
 	}
 }
 
+// Locales gives a list of its own: changing one changes neither the tables nor the next list.
+func TestLocalesGivesAFreshList(t *testing.T) {
+	first := Locales()
+	if len(first) != 129 || first[0] != "af" {
+		t.Fatalf("Locales gives %d locales starting with %q, want 129 from af", len(first), first[0])
+	}
+	first[0] = "changed"
+	if next := Locales(); next[0] != "af" || next[128] != "zu" {
+		t.Errorf("a changed list reached the next one: it starts with %q", next[0])
+	}
+	if _, ok := CountryOf("af", ""); !ok {
+		t.Error("a changed list reached the tables: af has no country")
+	}
+}
+
 // sortedPositions keeps equal values in their order and orders the rest as cmp does.
 func TestSortedPositionsIsStable(t *testing.T) {
 	values := []string{"b", "x", "a", "x", "a"}
