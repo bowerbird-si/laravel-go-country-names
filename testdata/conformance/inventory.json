@@ -1,0 +1,105 @@
+{
+    "methods": [
+        {
+            "method": "LaravelLang\\NativeCountryNames\\CountryNames::get",
+            "parameters": [
+                "$locale",
+                "$sortBy"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Data\\CountryData::__construct",
+            "parameters": [
+                "$code",
+                "$native",
+                "$localized"
+            ],
+            "return": ""
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Data\\CountryData::toArray",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Enums\\SortBy::cases",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Enums\\SortBy::from",
+            "parameters": [
+                "$value"
+            ],
+            "return": "static"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Enums\\SortBy::tryFrom",
+            "parameters": [
+                "$value"
+            ],
+            "return": "?static"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Helpers\\Arr::sortBy",
+            "parameters": [
+                "$array",
+                "$sortBy"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Helpers\\Arr::sort",
+            "parameters": [
+                "$array"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Helpers\\Arr::ksort",
+            "parameters": [
+                "$array"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Helpers\\Path::resolve",
+            "parameters": [
+                "$locale",
+                "$real"
+            ],
+            "return": "string|bool"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Helpers\\Path::exists",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Services\\Filesystem::load",
+            "parameters": [
+                "$path"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeCountryNames\\Services\\Filesystem::store",
+            "parameters": [
+                "$path",
+                "$content"
+            ],
+            "return": "void"
+        }
+    ],
+    "properties": [
+        "LaravelLang\\NativeCountryNames\\CountryNames::$default",
+        "LaravelLang\\NativeCountryNames\\Data\\CountryData::$code",
+        "LaravelLang\\NativeCountryNames\\Data\\CountryData::$native",
+        "LaravelLang\\NativeCountryNames\\Data\\CountryData::$localized",
+        "LaravelLang\\NativeCountryNames\\Enums\\SortBy::$name",
+        "LaravelLang\\NativeCountryNames\\Enums\\SortBy::$value"
+    ]
+}

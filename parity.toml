@@ -1,0 +1,108 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "laravel-lang/native-country-names"
+version = "1.8.0"
+commit = "1d293138e34eb9e914bc4568cdebac2cb0a2eb0e"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/Laravel-Lang/native-country-names"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 501
+source = "github.com/bowerbird-si/laravel-rust-country-names@0b4a880710b8130c287daacb9b50470477bbbb4f:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-11
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "names.get"
+upstream = "CountryNames::get(BackedEnum|string|null $locale = null, SortBy $sortBy = SortBy::None): Collection<CountryData>"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.get.sort-key"
+upstream = "CountryNames::get($locale, SortBy::Key): sortKeys(), the keys of the collection by bytes"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.get.sort-value"
+upstream = "CountryNames::get($locale, SortBy::Value): sortBy('name')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.sort-by-enum"
+upstream = "Enums\\SortBy: the three cases, None, Key and Value, in that order; the default of get() is None"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.sort-by-enum.backing"
+upstream = "SortBy is int-backed (None = 0, Key = 1, Value = 2), with cases(), from() and tryFrom()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.input"
+upstream = "BackedEnum|string|null $locale: null, '' and '0' give the default, an unknown locale gives the default, a BackedEnum gives its value"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.default"
+upstream = "CountryNames::$default, '_native' by default: the file an empty or unknown locale falls back to"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.default.missing"
+upstream = "CountryNames::$default pointing at a locale without a data file: a TypeError from load()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.path"
+upstream = "Helpers\\Path::resolve($locale, bool $real = true), Path::exists($locale)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.arr"
+upstream = "Helpers\\Arr::sortBy($array, SortBy $sortBy), Arr::sort($array), Arr::ksort($array)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.filesystem"
+upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content) and its PRETTY_JSON flag"
+status = "planned"
+core = false
+
+[[ability]]
+id = "names.data"
+upstream = "data/*.json: 130 files, _native and 129 display locales, with the country of 129 locales each"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.data.row"
+upstream = "Data\\CountryData: $code, $native, $localized and the constructor"
+status = "planned"
+core = true
+
+[[ability]]
+id = "names.data.to-array"
+upstream = "CountryData::toArray(), and the Arrayable contract it fulfils"
+status = "planned"
+core = false

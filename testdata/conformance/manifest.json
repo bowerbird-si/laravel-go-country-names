@@ -1,0 +1,14 @@
+{
+    "generator": "conformance/php/generate.php",
+    "php": "8.5.12",
+    "packages": {
+        "laravel-lang/native-country-names": "1.8.0",
+        "laravel-lang/locale-list": "20.2.0",
+        "illuminate/collections": "v13.46.0",
+        "illuminate/support": "v13.46.0",
+        "dragon-code/support": "6.17.1"
+    },
+    "upstream_commit": "1d293138e34eb9e914bc4568cdebac2cb0a2eb0e",
+    "format_version": 1,
+    "cases": 501
+}
