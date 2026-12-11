@@ -1,13 +1,14 @@
 laravel-go-country-names
 Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
 
-This software reproduces the behaviour of, and includes code translated from, the following project.
-That code remains under the project's licence, whose notice follows.
+This software reproduces the behaviour of, and includes code translated from and data generated
+from, the following project. That code and data remain under the project's licence, whose notice
+follows.
 
 --------------------------------------------------------------------------------
 laravel-lang/native-country-names 1.8.0
 https://github.com/Laravel-Lang/native-country-names
-Licence: MIT
+Licence: MIT. The rows in data/country-names.json.gz are its data/*.json files.
 
 MIT License
 

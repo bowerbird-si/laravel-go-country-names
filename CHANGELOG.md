@@ -8,4 +8,11 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- `Names`: the country of every Laravel-Lang locale as a display locale names it, in three sort
+  orders, and `CountryOf` for one locale. `Locales` lists the 129 locales. A port of
+  `laravel-lang/native-country-names` 1.8.0, with its data compiled into the binary.
+- `SortBy`: the three cases of PHP's enum with the numbers PHP gives them, and `SortByCases`,
+  `SortByFrom` and `ParseSortBy`.
+- The `laravelcountrynames` package for Laravel for Go: `New` and `Register`, which install the
+  `CountryNames` of the application with its default display locale, `Config`, `From` and a helper
+  for each call.

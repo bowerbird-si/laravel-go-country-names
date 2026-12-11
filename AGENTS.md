@@ -40,9 +40,11 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `*.go` | The package `countrynames` |
+| `*.go` | The package `countrynames`, without a framework: the API and the embedded bundle
+| `laravelcountrynames/` | The Laravel for Go adapter: the setting, the service and the helpers
+| `data/`, `internal/gen/` | The bundled country names and the command that builds them from the pinned package
 | `docs/` | User documentation, published on oss.bowerbird.si |
-| `design/` | Specs, decisions, threat model |
+| `design/` | The decisions
 | `testdata/conformance/` | The shared PHP fixtures, copied from their owner |
 | `parity.toml` | The coverage matrix |
 | `kit.toml` | The kit pin and settings |

@@ -17,92 +17,180 @@ source = "github.com/bowerbird-si/laravel-rust-country-names@0b4a880710b8130c287
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-11
 
-# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
-# row's status and tests for this port; the ids stay the owner's.
+# Test paths, in full:
+#   conformance_test.go      = the root package's counted replay of the 501 cases
+#   data_internal_test.go    = the root package's own contract
+#   provenance_test.go       = the bundle against its record and the fixtures' manifest
+#   laravelcountrynames/     = the adapter through the provider and the helpers
 
 [[ability]]
 id = "names.get"
 upstream = "CountryNames::get(BackedEnum|string|null $locale = null, SortBy $sortBy = SortBy::None): Collection<CountryData>"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestNamesMatchTheFixtures",
+    "laravelcountrynames/laravel_test.go::TestProviderRegistersTheService",
+    "laravelcountrynames/laravel_test.go::TestTheHelpersMatchTheFixtures",
+    "testdata/conformance/countries.jsonl#countries:fr:none",
+    "testdata/conformance/countries.jsonl#countries:_native:none",
+    "testdata/conformance/countries.jsonl#countries:sr_Latn_ME:none",
+]
 
 [[ability]]
 id = "names.get.sort-key"
 upstream = "CountryNames::get($locale, SortBy::Key): sortKeys(), the keys of the collection by bytes"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestNamesMatchTheFixtures",
+    "data_internal_test.go::TestKeySortSortsAFileThatIsNotSorted",
+    "testdata/conformance/countries.jsonl#countries:fr:key",
+    "testdata/conformance/countries.jsonl#countries:uz_Cyrl:key",
+]
 
 [[ability]]
 id = "names.get.sort-value"
 upstream = "CountryNames::get($locale, SortBy::Value): sortBy('name')"
-status = "planned"
+status = "diverged"
+reason = "PHP sorts by a `name` key that the rows don't have, so every item compares equal and the list keeps the order of the file. The port sorts by the localized name, stably, by bytes: the order the option promises, and the one the package's successor applies."
 core = true
+tests = [
+    "conformance_test.go::TestSortByValueSortsByTheLocalizedName",
+    "data_internal_test.go::TestKeySortSortsAFileThatIsNotSorted",
+    "testdata/conformance/countries.jsonl#countries:fr:value",
+    "testdata/conformance/countries.json#countries:arr-sort-named-by-value",
+]
 
 [[ability]]
 id = "names.sort-by-enum"
 upstream = "Enums\\SortBy: the three cases, None, Key and Value, in that order; the default of get() is None"
-status = "planned"
-core = false
+status = "covered"
+tests = [
+    "conformance_test.go::TestSortByMatchesPHP",
+    "testdata/conformance/countries.json#countries:sort-by-cases",
+    "testdata/conformance/countries.json#countries:sort-by-default",
+]
 
 [[ability]]
 id = "names.sort-by-enum.backing"
 upstream = "SortBy is int-backed (None = 0, Key = 1, Value = 2), with cases(), from() and tryFrom()"
-status = "planned"
-core = false
+status = "covered"
+tests = [
+    "conformance_test.go::TestSortByMatchesPHP",
+    "example_test.go::ExampleSortByFrom",
+    "testdata/conformance/countries.json#countries:sort-by-cases",
+    "testdata/conformance/countries.json#countries:sort-by-is-backed",
+]
 
 [[ability]]
 id = "names.input"
 upstream = "BackedEnum|string|null $locale: null, '' and '0' give the default, an unknown locale gives the default, a BackedEnum gives its value"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestNamesMatchTheInputs",
+    "conformance_test.go::TestAPathLikeLocaleDiffersFromPHP",
+    "testdata/conformance/countries.json#countries:get:null:none",
+    "testdata/conformance/countries.json#countries:get:zero:none",
+    "testdata/conformance/countries.json#countries:get:upper:key",
+    "testdata/conformance/countries.json#countries:get:enum-fr:key",
+    "testdata/conformance/countries.json#countries:get:enum-nowhere:none",
+]
 
 [[ability]]
 id = "names.default"
 upstream = "CountryNames::$default, '_native' by default: the file an empty or unknown locale falls back to"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestADefaultOfItsOwnMatchesPHP",
+    "laravelcountrynames/laravel_test.go::TestTheDefaultLocaleComesFromTheEnvironment",
+    "laravelcountrynames/laravel_test.go::TestTheDefaultLocaleCanBeSetInCode",
+    "testdata/conformance/countries.json#countries:default-fr:null",
+    "testdata/conformance/countries.json#countries:default-fr:unknown",
+    "testdata/conformance/countries.json#countries:default-fr:native",
+]
 
 [[ability]]
 id = "names.default.missing"
 upstream = "CountryNames::$default pointing at a locale without a data file: a TypeError from load()"
-status = "planned"
-core = false
+status = "diverged"
+reason = "PHP passes `false` where `load()` expects a path and throws a TypeError. The port returns an empty list: a default is configuration, and nothing can be missing from data compiled into the binary."
+tests = [
+    "conformance_test.go::TestADefaultWithoutAListDiffersFromPHP",
+    "testdata/conformance/countries.json#countries:default-missing:null",
+]
 
 [[ability]]
 id = "names.path"
 upstream = "Helpers\\Path::resolve($locale, bool $real = true), Path::exists($locale)"
-status = "planned"
-core = false
+status = "diverged"
+reason = "The names are compiled into the binary, so there is no file to resolve or look for. An empty or unknown locale gives the default list, as PHP's fallback to the default file does. A path in the locale, such as `../data/en`, reaches another file in PHP and gives the default list here."
+tests = [
+    "conformance_test.go::TestAPathLikeLocaleDiffersFromPHP",
+    "conformance_test.go::TestTheHelpersDifferFromPHP",
+    "testdata/conformance/countries.json#countries:get:path:none",
+    "testdata/conformance/countries.json#countries:path-resolve-real",
+]
 
 [[ability]]
 id = "names.arr"
 upstream = "Helpers\\Arr::sortBy($array, SortBy $sortBy), Arr::sort($array), Arr::ksort($array)"
-status = "planned"
-core = false
+status = "diverged"
+reason = "The helpers wrap `ksort()` and a sort by `name` for any array. Go slices sort themselves, so the port has no wrapper. `SortBy` gives the orders of `Arr::ksort()` and of the file, and for `Value` the order the port's own sort gives (see `names.get.sort-value`), where PHP's helper leaves the order of the file."
+tests = [
+    "conformance_test.go::TestTheHelpersDifferFromPHP",
+    "data_internal_test.go::TestKeySortSortsAFileThatIsNotSorted",
+    "testdata/conformance/countries.json#countries:arr-sort",
+    "testdata/conformance/countries.json#countries:arr-ksort",
+]
 
 [[ability]]
 id = "names.filesystem"
 upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content) and its PRETTY_JSON flag"
-status = "planned"
-core = false
+status = "diverged"
+reason = "They read and write the package's JSON files, which its CLDR collector produces, compact or pretty as `PRETTY_JSON` says. The port embeds the same data, built by internal/gen from the package's files at their pinned commit, and reads and writes no file at runtime. With the package's own requirements, `store()` fails before it writes: `env()` needs a package the package doesn't require."
+tests = [
+    "conformance_test.go::TestTheHelpersDifferFromPHP",
+    "provenance_test.go::TestTheBundleIsWhatItsRecordSays",
+    "testdata/conformance/countries.json#countries:filesystem-load-missing",
+    "testdata/conformance/countries.json#countries:filesystem-store",
+]
 
 [[ability]]
 id = "names.data"
 upstream = "data/*.json: 130 files, _native and 129 display locales, with the country of 129 locales each"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestNamesMatchTheFixtures",
+    "provenance_test.go::TestTheBundleIsWhatItsRecordSays",
+    "testdata/conformance/countries.jsonl#countries:en:none",
+    "testdata/conformance/countries.json#countries:filesystem-load-native",
+]
 
 [[ability]]
 id = "names.data.row"
 upstream = "Data\\CountryData: $code, $native, $localized and the constructor"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "conformance_test.go::TestCountryRowsMatchPHP",
+    "conformance_test.go::TestOneCountryMatchesPHP",
+    "testdata/conformance/countries.json#countries:data:collection",
+    "testdata/conformance/countries.json#countries:lookup:fr:none:de",
+]
 
 [[ability]]
 id = "names.data.to-array"
 upstream = "CountryData::toArray(), and the Arrayable contract it fulfils"
-status = "planned"
-core = false
+status = "diverged"
+reason = "Go has no array to turn a struct into: `Country` has exported fields and no `ToArray()`. Its JSON form carries the same three values, beside the locale that is the key of PHP's collection."
+tests = [
+    "conformance_test.go::TestCountryRowsMatchPHP",
+    "testdata/conformance/countries.json#countries:data:to-array",
+]
