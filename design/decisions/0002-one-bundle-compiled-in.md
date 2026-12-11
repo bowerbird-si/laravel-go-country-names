@@ -26,5 +26,7 @@ locale from the environment or from code and installs one `CountryNames` value p
 No file is read at runtime. The first call decompresses the bundle, and the first sorted lookup of
 a display locale builds its order and keeps it; after that a list allocates its slice and nothing
 else. A default display locale that has no data can't fail: it gives an empty list, where PHP
-throws a `TypeError`. A bundle that isn't what `internal/gen` writes panics at first use, naming
-what is wrong: it is a constant of the binary, not input.
+throws a `TypeError`. The reader checks the bundle's shape at first use and panics on one that
+isn't built as `internal/gen` builds it, naming what is wrong: it is a constant of the binary, not
+input. That check doesn't compare bytes: a bundle with a changed name is caught before a release,
+by the tests that compare every list with the PHP fixtures and the bundle with its record.
