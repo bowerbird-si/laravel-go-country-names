@@ -15,9 +15,10 @@ import (
 // The adapter against the same fixtures as the root package: through the provider and the
 // helpers, in a Laravel for Go application. The fixtures live in the module's testdata.
 //
-// The root package owns the counted replay of the fixtures: its tests compare each of the 501
-// cases exactly once, and hold each case to one test. This package replays the cases that pass
-// through the adapter again, as an integration check, and claims no case: a failure still names it.
+// The root package owns the counted replay of the fixtures: its tests take each of the 501
+// cases exactly once, 463 as replays and 38 as observations, and hold each case to one test.
+// This package repeats 20 cases through the provider and the helpers, as an integration check of
+// the adapter. They are not counted there, and a failure still names the case.
 const fixturesDir = "../testdata/conformance"
 
 // application is an application of the project with the package installed in it, the variables
@@ -38,12 +39,16 @@ func rows(list []countrynames.Country) []any {
 	return out
 }
 
-// values gives a country as PHP's toArray() does, without the locale, and null for none.
-func values(c countrynames.Country, ok bool) any {
+// values gives a country through its public JSON form, without the locale that is the key of
+// PHP's collection, and null for none.
+func values(t *testing.T, c countrynames.Country, ok bool) any {
+	t.Helper()
 	if !ok {
 		return nil
 	}
-	return map[string]any{"code": c.Code, "native": c.Native, "localized": c.Localized}
+	object := fixtures.Object(fixtures.JSON(t, c))
+	delete(object, "locale")
+	return object
 }
 
 // The provider installs the country names with PHP's default display locale, the native names,
@@ -55,7 +60,8 @@ func TestProviderRegistersTheService(t *testing.T) {
 		t.Errorf("the default display locale is %q, want %s", names.DefaultLocale(), countrynames.NativeDisplay)
 	}
 	fixtures.Equal(t, rows(laravelcountrynames.Get(ctx, "", countrynames.SortByNone)), cases.Get(t, "countries:get:null:none"), "countries:get:null:none")
-	fixtures.Equal(t, values(laravelcountrynames.CountryOf(ctx, "de", "")), cases.Get(t, "countries:lookup:default:none:de"), "countries:lookup:default:none:de")
+	germany, ok := laravelcountrynames.CountryOf(ctx, "de", "")
+	fixtures.Equal(t, values(t, germany, ok), cases.Get(t, "countries:lookup:default:none:de"), "countries:lookup:default:none:de")
 }
 
 // The default display locale comes from the environment: countries:default-fr:*.
@@ -86,7 +92,8 @@ func TestTheDefaultLocaleComesFromTheEnvironment(t *testing.T) {
 		{"countries:lookup:fr:none:unknown", "zz", ""},
 	}
 	for _, lookup := range lookups {
-		fixtures.Equal(t, values(laravelcountrynames.CountryOf(ctx, lookup.locale, lookup.display)), cases.Get(t, lookup.id), lookup.id)
+		country, ok := laravelcountrynames.CountryOf(ctx, lookup.locale, lookup.display)
+		fixtures.Equal(t, values(t, country, ok), cases.Get(t, lookup.id), lookup.id)
 	}
 }
 
@@ -134,7 +141,8 @@ func TestTheHelpersMatchTheFixtures(t *testing.T) {
 		{"countries:lookup:default:none:en", "en", ""},
 	}
 	for _, lookup := range lookups {
-		fixtures.Equal(t, values(laravelcountrynames.CountryOf(ctx, lookup.locale, lookup.display)), cases.Get(t, lookup.id), lookup.id)
+		country, ok := laravelcountrynames.CountryOf(ctx, lookup.locale, lookup.display)
+		fixtures.Equal(t, values(t, country, ok), cases.Get(t, lookup.id), lookup.id)
 	}
 	if _, ok := laravelcountrynames.CountryOf(ctx, "DE", "fr"); ok {
 		t.Error("DE has a country in the French list, want none: countries:lookup:fr:none:upper")
