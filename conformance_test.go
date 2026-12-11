@@ -32,8 +32,8 @@ const fixturesDir = "testdata/conformance"
 // The numbers the owner counts: the cases, and how this runner takes them.
 const (
 	fixtureCount  = 501
-	replayedCount = 463
-	observedCount = 38
+	replayedCount = 462
+	observedCount = 39
 )
 
 // compare is one test's record of the fixture cases it took. Every case is counted for the whole
@@ -291,17 +291,6 @@ func missing(values, known []string) []any {
 	}
 	if out == nil {
 		return []any{}
-	}
-	return out
-}
-
-// displays gives the display locales of the sweep, without _native.
-func displays(set fixtures.Set) []string {
-	var out []string
-	for _, id := range sweepCases(set, ":none") {
-		if display := displayOf(id); display != countrynames.NativeDisplay {
-			out = append(out, display)
-		}
 	}
 	return out
 }
@@ -584,14 +573,17 @@ func TestTheLocalesAreTheCasesOfTheLocaleList(t *testing.T) {
 	// PHP lists them in the order it declares the cases; the order of the files is another.
 	fixtures.Equal(t, locales, fixtures.JSON(t, codes), "countries:enum-values")
 	c.equal("countries:enum-without-file", missing(codes, locales))
-	c.equal("countries:file-without-enum", missing(displays(c.cases), codes))
+	// Every data file but _native is one of the enum's: a fact of PHP, from its own two lists.
+	if files := fixtures.List(c.observe("countries:file-without-enum")); len(files) != 0 {
+		t.Errorf("case countries:file-without-enum: PHP gives %s, want no file without a case of the enum", fixtures.Show(files))
+	}
 	if !slices.Contains(countrynames.Locales(), "fr") || len(countrynames.Locales()) != 129 {
 		t.Errorf("Locales gives %d locales and fr is %v among them", len(countrynames.Locales()), slices.Contains(countrynames.Locales(), "fr"))
 	}
 	if got := fixtures.String(c.observe("countries:enum-fr")); got != "fr" {
 		t.Errorf("case countries:enum-fr: PHP's Locale::from('fr') gives %s, want fr", got)
 	}
-	c.want(3, 1)
+	c.want(2, 2)
 }
 
 // countries:path-*, countries:filesystem-* and countries:arr-*: PHP's helpers find, read, write

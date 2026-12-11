@@ -16,9 +16,9 @@ import (
 // helpers, in a Laravel for Go application. The fixtures live in the module's testdata.
 //
 // The root package owns the counted replay of the fixtures: its tests take each of the 501
-// cases exactly once, 463 as replays and 38 as observations, and hold each case to one test.
-// This package repeats 20 cases through the provider and the helpers, as an integration check of
-// the adapter. They are not counted there, and a failure still names the case.
+// cases exactly once, 462 as replays and 39 as observations, and hold each case to one test.
+// This package repeats 16 of those cases (20 comparisons) through the provider and the helpers,
+// as an integration check of the adapter. They are not counted there, and a failure names the case.
 const fixturesDir = "../testdata/conformance"
 
 // application is an application of the project with the package installed in it, the variables
