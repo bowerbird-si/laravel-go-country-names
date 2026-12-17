@@ -10,7 +10,7 @@ Add the module:
 go get github.com/bowerbird-si/laravel-go-country-names
 ```
 
-Use Go 1.27 or newer. The `countrynames` package needs no framework. The `laravelcountrynames` adapter requires `go.laravel.com` v0.3.0.
+Use Go 1.27 or newer. The `countrynames` package needs no framework. The `laravelcountrynames` adapter requires `go.laravel.com` v0.4.0.
 
 ## Use the names
 
